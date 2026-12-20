@@ -1,4 +1,4 @@
-# Field picker
+# Field Pather
 
 The web page drivers use to pick a spot on the field for the robot to drive to. It's plain HTML and JavaScript with no build step. The robot downloads a pinned commit of it into its deploy folder at deploy time and serves it at `http://<robot>:5800/pather.html` (in the simulator, `http://127.0.0.1:5800/pather.html`).
 
@@ -10,6 +10,8 @@ The page connects to the robot's NetworkTables 4 server over WebSocket on port 5
 - **Writes:** `Pather/Request`, `Pather/Field Choice`, `Pather/Freeze` (in simulation the robot pauses its clock while it's true) and `Pather/Keys` (the docs' keyboard table, as GLFW key numbers).
 
 The robot side of these topics (`DriverPather`, `PageKeyboard` and their tests) stays in [2026CampClaude](https://github.com/LJMOO7/2026CampClaude). If you rename a topic or change a key message, change both repos together.
+
+RB/R1 on the physical driver controller starts a trip and skips the current point on the next press. The focused page takes joystick control only while driving keys are held; clicking the map or leaving it idle keeps the physical controller usable. RT/R2 remains hub aim.
 
 Field images and their pixel bounds are in `pather-fields/` (`fields.json`).
 

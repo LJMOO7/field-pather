@@ -1,4 +1,4 @@
-name: Field picker CI
+name: Field Pather CI
 on: [push, pull_request]
 permissions:
   contents: read

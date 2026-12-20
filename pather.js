@@ -521,7 +521,9 @@ function glfwKey(code) {
 const held = new Set();
 let sentKeys = null, keySeq = 0;
 function sendKeys(force) {
-  const text = [...held].sort((a, b) => a - b).join(',');
+  // Idle focus must yield the physical driver's joystick (including RB). Keep
+  // the heartbeat distinct from blur so Return's enable override stays alive.
+  const text = held.size ? [...held].sort((a, b) => a - b).join(',') : 'idle';
   // The number on the end makes every message different: the server drops a message that repeats the last
   // one, and the robot reads silence as "page not focused".
   if (text !== sentKeys || force) { if (sendString(5, text + '|' + (++keySeq))) sentKeys = text; }

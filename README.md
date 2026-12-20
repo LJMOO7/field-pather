@@ -11,7 +11,7 @@ The page connects to the robot's NetworkTables 4 server over WebSocket on port 5
 
 The robot side of these topics (`DriverPather`, `PageKeyboard` and their tests) stays in [2026CampClaude](https://github.com/LJMOO7/2026CampClaude). If you rename a topic or change a key message, change both repos together.
 
-RB/R1 on the physical driver controller starts a trip and skips the current point on the next press. The focused page takes joystick control only while driving keys are held; clicking the map or leaving it idle keeps the physical controller usable. RT/R2 remains hub aim.
+RB/R1 on the physical driver controller starts a trip and skips the current point on the next press. The focused page takes joystick control only while driving keys are held; clicking the map or leaving it idle keeps the physical controller usable. RT/R2 remains hub aim. Idle keyboard heartbeats explicitly send `idle|sequence`; losing page focus sends `blur|sequence`. Use the matching robot-side PageKeyboard update so idle focus yields joystick 0 while Return’s enable/disable state remains effective.
 
 Field images and their pixel bounds are in `pather-fields/` (`fields.json`).
 

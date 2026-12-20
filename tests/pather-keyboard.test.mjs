@@ -51,3 +51,17 @@ test('focus loss releases held keys and leaves unrelated keys alone', () => {
   key('keyup', 'KeyW');
   assert.deepEqual(packets.map(p => p.toString('utf8', 13)), ['87|1', '87,264|2', 'blur|3']);
 });
+
+
+test('idle heartbeats yield the joystick without releasing keyboard enable ownership', () => {
+  const {key, packets, context, events} = page();
+  vm.runInContext('sendKeys(true)', context);
+  key('keydown', 'KeyT');
+  key('keyup', 'KeyT');
+  key('keydown', 'Enter');
+  key('keyup', 'Enter');
+  assert.deepEqual(packets.map(p => p.toString('utf8', 13)),
+    ['idle|1', '84|2', 'idle|3', '257|4', 'idle|5']);
+  events.dispatchEvent(new Event('blur'));
+  assert.equal(packets.at(-1).toString('utf8', 13), 'blur|6');
+});

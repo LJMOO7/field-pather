@@ -1,7 +1,10 @@
 #!/bin/bash
-# Copies the field picker into a robot checkout's deploy folder, which the robot serves on port 5800.
+# Copies this checkout's field picker into a robot checkout's deploy folder, to try a change in the simulator
+# or on the robot before you push it and pin its commit in the robot's build.gradle (fieldPickerCommit).
+# The robot repo doesn't store the page: its deploys download the pinned commit. A copy made here is marked
+# as a local copy, which the robot build keeps until you delete src/main/deploy/field-picker.version.
 # Usage:
-#   ./sync-to-robot.sh ../2026CampClaude           copy the page in and record which commit it came from
+#   ./sync-to-robot.sh ../2026CampClaude           copy the page in
 #   ./sync-to-robot.sh --check ../2026CampClaude   only report whether the robot's copy matches this checkout
 set -euo pipefail
 
@@ -38,6 +41,6 @@ version="$(git -C "$HERE" rev-parse HEAD 2>/dev/null || echo unknown)"
 if [ -n "$(git -C "$HERE" status --porcelain -- "${FILES[@]}" pather-fields 2>/dev/null)" ]; then
   version="$version (with uncommitted changes)"
 fi
-printf 'LJMOO7/field-picker %s\n' "$version" > "$DEPLOY/field-picker.version"
+printf 'LJMOO7/field-picker local copy of %s\n' "$version" > "$DEPLOY/field-picker.version"
 echo "Copied the field picker into $DEPLOY ($version)."
-echo "Commit the change in the robot repo, then deploy as usual."
+echo "Deploys and the simulator now use this local copy. Delete $DEPLOY/field-picker.version to go back to the pinned commit."

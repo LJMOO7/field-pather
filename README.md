@@ -1,6 +1,6 @@
 # Field picker
 
-The web page drivers use to pick a spot on the field for the robot to drive to. It's plain HTML and JavaScript with no build step. The robot serves it from its deploy folder at `http://<robot>:5800/pather.html` (in the simulator, `http://127.0.0.1:5800/pather.html`).
+The web page drivers use to pick a spot on the field for the robot to drive to. It's plain HTML and JavaScript with no build step. The robot downloads a pinned commit of it into its deploy folder at deploy time and serves it at `http://<robot>:5800/pather.html` (in the simulator, `http://127.0.0.1:5800/pather.html`).
 
 ## How it talks to the robot
 
@@ -17,12 +17,8 @@ Field images and their pixel bounds are in `pather-fields/` (`fields.json`).
 
 1. Edit `pather.html`, `pather.js` or `pather-fields/` here. Bump the `?v=` number on the script tag in `pather.html` so browsers fetch the new script.
 2. Run the tests: `node --test tests/*.test.mjs` (Node 22 or later).
-3. Copy it into the robot checkout: `./sync-to-robot.sh ../2026CampClaude`. This replaces `pather.html`, `pather.js` and `pather-fields/` in the robot's `src/main/deploy/` and writes `field-picker.version` with this repo's commit. It leaves the robot's own `pather/corrections.json` alone.
-4. Commit in the robot repo and deploy or run the simulator as usual.
-
-To see whether the robot's copy is out of date: `./sync-to-robot.sh --check ../2026CampClaude`.
-
-Don't edit the copies in the robot repo directly; the next sync overwrites them.
+3. To try it before pushing: `./sync-to-robot.sh ../2026CampClaude` copies it into the robot checkout's `src/main/deploy/` as a local copy, which deploys and the simulator use until you delete `src/main/deploy/field-picker.version` there. `--check` reports whether the robot's copy matches this checkout.
+4. To ship it: push here, then put the new commit in `fieldPickerCommit` in the robot repo's `build.gradle`. Every deploy and simulator run downloads that commit (`./gradlew fetchFieldPicker` does it on its own). Without internet, the robot build keeps its last download.
 
 ## Source history
 

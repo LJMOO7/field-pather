@@ -1,10 +1,10 @@
-// Run with node --test src/test/js/pather-keyboard.test.mjs
+// Run with node --test tests/*.test.mjs
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
-const script = readFileSync(new URL('../../main/deploy/pather.js', import.meta.url), 'utf8');
+const script = readFileSync(new URL('../pather.js', import.meta.url), 'utf8');
 
 // Load the deployed page script with no network or OS keyboard access.
 function page() {

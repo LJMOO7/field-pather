@@ -18,7 +18,7 @@ Field images and their pixel bounds are in `pather-fields/` (`fields.json`).
 1. Edit `pather.html`, `pather.js` or `pather-fields/` here. Bump the `?v=` number on the script tag in `pather.html` so browsers fetch the new script.
 2. Run the tests: `node --test tests/*.test.mjs` (Node 22 or later).
 3. To try it before pushing: `./sync-to-robot.sh ../2026CampClaude` copies it into the robot checkout's `src/main/deploy/` as a local copy, which deploys and the simulator use until you delete `src/main/deploy/field-picker.version` there. `--check` reports whether the robot's copy matches this checkout.
-4. To ship it: push here, then put the new commit in `fieldPickerCommit` in the robot repo's `build.gradle`. Every deploy and simulator run downloads that commit (`./gradlew fetchFieldPicker` does it on its own). Without internet, the robot build keeps its last download.
+4. To ship it: push here, then put the new commit in `fieldPickerCommit` in the robot repo's `gradle/field-picker.gradle`. Every deploy and simulator run downloads that commit (`./gradlew fetchFieldPicker` does it on its own). With `--offline`, the robot build uses a complete installed copy or restores its validated archive cache without network access. If neither exists it fails with instructions to fetch online. Downloads have five-second connection and read timeouts, and incomplete or invalid replacements preserve the working copy.
 
 ## Source history
 

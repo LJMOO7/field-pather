@@ -13,6 +13,8 @@ The robot side of these topics (`DriverPather`, `PageKeyboard` and their tests) 
 
 RB/R1 on the physical driver controller starts a trip and skips the current point on the next press. The focused page takes joystick control only while driving keys are held; clicking the map or leaving it idle keeps the physical controller usable. RT/R2 remains hub aim. Idle keyboard heartbeats explicitly send `idle|sequence`; losing page focus sends `blur|sequence`. Use the matching robot-side PageKeyboard update so idle focus yields joystick 0 while Return’s enable/disable state remains effective.
 
+The field automatically puts your Driver Station alliance on the left and starts with blue on the left before alliance data arrives. Target coordinates use the same field frame on both alliances.
+
 Field images and their pixel bounds are in `pather-fields/` (`fields.json`).
 
 ## Working on it

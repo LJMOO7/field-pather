@@ -106,8 +106,7 @@ function frame() {
 requestAnimationFrame(frame);
 
 function render() {
-  const view = byId('view').value;
-  const redLeft = view === 'auto' ? state.red : view === 'red';
+  const redLeft = state.red === true;
   // Upright phone in full screen: the field is turned a quarter turn inside the drawing itself (not with CSS),
   // so the browser's own screen-to-field mapping stays right for taps.
   setAttr('field', 'viewBox', turned ? '0 0 ' + FH + ' ' + FW : '0 0 ' + FW + ' ' + FH);
@@ -270,7 +269,6 @@ function sendDoubles(pubuid, point) {
 }
 function request(point) { sendDoubles(1, point); }
 
-byId('view').onchange = render;
 function selectPoint(point) {
   pending = point;
   render();
@@ -530,7 +528,7 @@ function sendKeys(force) {
 }
 // Only a text box swallows the keys. A dropdown that was just used keeps focus and would otherwise block them.
 const typing = t => t && (/^(INPUT|TEXTAREA)$/.test(t.tagName) || t.isContentEditable);
-for (const id of ['view', 'game']) byId(id).addEventListener('change', () => byId(id).blur());
+byId('game').addEventListener('change', () => byId('game').blur());
 document.addEventListener('keydown', e => {
   const k = glfwKey(e.code);
   if (!k || e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return;

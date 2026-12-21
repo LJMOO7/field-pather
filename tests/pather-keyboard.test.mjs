@@ -9,16 +9,30 @@ const script = readFileSync(new URL('../pather.js', import.meta.url), 'utf8');
 // Load the deployed page script with no network or OS keyboard access.
 function page() {
   const events = new EventTarget();
-  const element = {setAttribute() {}, addEventListener() {}, classList: {toggle() {}, contains() { return false; }}};
+  const attributes = new Map();
+  const elements = new Map();
+  function getElementById(id) {
+    if (!elements.has(id)) elements.set(id, {
+      setAttribute(name, value) { attributes.set(id + '/' + name, value); },
+      removeAttribute() {},
+      addEventListener() {},
+      style: {},
+      classList: {toggle() {}, contains() { return false; }}
+    });
+    return elements.get(id);
+  }
+  let socket;
   const packets = [];
   const context = vm.createContext({
+    ArrayBuffer,
     window: events, addEventListener: events.addEventListener.bind(events),
-    document: Object.assign(events, {getElementById: () => element, documentElement: {style: {setProperty() {}}}}),
+    document: Object.assign(events, {getElementById, documentElement: {style: {setProperty() {}}}}),
     location: {hostname: 'localhost'}, innerWidth: 900, innerHeight: 600,
     performance: {now: () => 1000}, TextDecoder, TextEncoder,
     setTimeout() {}, clearTimeout() {}, setInterval() {}, clearInterval() {}, requestAnimationFrame() {},
     fetch: () => new Promise(() => {}),
     WebSocket: class {
+      constructor() { socket = this; }
       static OPEN = 1;
       readyState = 1;
       send(data) { packets.push(Buffer.from(data)); }
@@ -27,7 +41,7 @@ function page() {
   vm.runInContext(script, context);
   vm.runInContext("canPublish = true; state.status = 'Ready'; lastSync = 1; clockOffset = 0;", context);
   const key = (type, code) => events.dispatchEvent(Object.assign(new Event(type), {code, key: code.slice(3)}));
-  return {events, packets, key, context};
+  return {events, packets, key, context, socket, attributes};
 }
 
 test('clock correction cannot put key releases or resume before the corresponding presses', () => {
@@ -64,4 +78,24 @@ test('idle heartbeats yield the joystick without releasing keyboard enable owner
     ['idle|1', '84|2', 'idle|3', '257|4', 'idle|5']);
   events.dispatchEvent(new Event('blur'));
   assert.equal(packets.at(-1).toString('utf8', 13), 'blur|6');
+});
+
+test('the map defaults to blue and follows live red and blue alliance updates', () => {
+  const {socket, context, attributes} = page();
+  const render = () => vm.runInContext('render()', context);
+  const transform = () => attributes.get('world/transform');
+  const setRed = red => {
+    // One NT4 MessagePack packet: [topic ID, timestamp, boolean type, value].
+    socket.onmessage({data: Uint8Array.of(0x94, 7, 0, 0, red ? 0xc3 : 0xc2).buffer});
+    render();
+  };
+  render();
+  assert.equal(transform(), 'translate(0 8.069) scale(1 -1)');
+  socket.onmessage({data: JSON.stringify([{
+    method: 'announce', params: {id: 7, name: '/SmartDashboard/Pather/Red'}
+  }])});
+  setRed(true);
+  assert.equal(transform(), 'translate(16.541 0) scale(-1 1)');
+  setRed(false);
+  assert.equal(transform(), 'translate(0 8.069) scale(1 -1)');
 });
